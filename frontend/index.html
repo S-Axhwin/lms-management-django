@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini LMS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Welcome to Mini LMS</h1>
+        <nav id="nav">
+            <a href="login.html">Login</a>
+            <a href="register.html">Register</a>
+        </nav>
+    </header>
+    <div class="container">
+        <h2>About</h2>
+        <p>This is a simple Learning Management System.</p>
+        <p>Instructors can create courses and assignments.</p>
+        <p>Students can enroll and submit assignments.</p>
+    </div>
+    <script>
+        const token = localStorage.getItem('access_token');
+        if (token) {
+            document.getElementById('nav').innerHTML = '<a href="dashboard.html">Dashboard</a> <a href="#" onclick="logout()">Logout</a>';
+        }
+
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>

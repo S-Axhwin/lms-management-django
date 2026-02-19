@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Submit Assignment - Mini LMS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Submit Assignment</h1>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+        </nav>
+    </header>
+    <div class="container">
+        <h2 id="assignmentTitle">Submit Your Work</h2>
+        <form id="submissionForm">
+            <textarea id="content" placeholder="Type your submission here..." rows="10" required></textarea>
+            <!-- File upload input could be added here if backend supports multipart/form-data. Currently serializer supports 'file' field but fetch code below sends JSON 'content'. -->
+            <button type="submit">Submit</button>
+            <p class="error" id="errorMsg"></p>
+        </form>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('access_token');
+        if (!token) window.location.href = 'login.html';
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('course_id');
+        const assignmentId = urlParams.get('assignment_id');
+
+        // Fetch existing submissions? maybe later.
+
+        document.getElementById('submissionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const content = document.getElementById('content').value;
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/courses/${courseId}/assignments/${assignmentId}/submissions/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ content: content })
+                });
+
+                if (response.ok) {
+                    alert('Assignment submitted successfully!');
+                    window.history.back();
+                } else {
+                    const data = await response.json();
+                    document.getElementById('errorMsg').textContent = 'Error submitting: ' + JSON.stringify(data);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('errorMsg').textContent = 'An error occurred';
+            }
+        });
+    </script>
+</body>
+
+</html>
